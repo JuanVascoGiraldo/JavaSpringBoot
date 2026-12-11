@@ -42,7 +42,7 @@ jobs:
 
       - name: Publish test report
         if: ${{ !cancelled() }}
-        uses: mikepenz/action-junit-report@v5
+        uses: mikepenz/action-junit-report@v6
         with:
           check_name: ${{ inputs.project }} · unit tests
           report_paths: ${{ inputs.project }}/target/surefire-reports/TEST-*.xml
@@ -84,7 +84,7 @@ jobs:
 
       - name: Publish test report
         if: ${{ !cancelled() }}
-        uses: mikepenz/action-junit-report@v5
+        uses: mikepenz/action-junit-report@v6
         with:
           check_name: ${{ inputs.project }} · E2E tests
           report_paths: ${{ inputs.project }}/target/failsafe-reports/TEST-*.xml
