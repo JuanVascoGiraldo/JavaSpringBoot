@@ -57,7 +57,7 @@ jobs:
       matrix:
         project: [work-attendance, clean-cash]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # The jar is built here, with the Maven dependencies from the cache, instead of inside Docker:
       # downloading everything again in every image build hits Maven Central rate limits (HTTP 429).
