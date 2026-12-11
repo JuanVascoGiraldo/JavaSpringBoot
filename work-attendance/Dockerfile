@@ -12,7 +12,7 @@ COPY src ./src
 RUN mvn -B -q package -DskipTests
 
 # Lightweight runtime with only the JRE and a non-root user
-FROM eclipse-temurin:21-jre-alpine AS runtime
+FROM eclipse-temurin:25-jre-alpine AS runtime
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
 EXPOSE 8000
