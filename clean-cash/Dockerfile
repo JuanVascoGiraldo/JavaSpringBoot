@@ -1,4 +1,9 @@
-# Stage 1: build the jar (tests run in the CI pipeline before the image is built)
+# Two ways to build the image:
+#   docker build .                    -> compiles the jar inside Docker (local use, docker compose)
+#   docker build --target prebuilt .  -> uses the jar already built in target/ (CI pipeline, which
+#                                        has the Maven dependencies cached and has already run the tests)
+
+# Compile the jar (only used by the default target)
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
@@ -6,11 +11,19 @@ RUN mvn -B -q dependency:go-offline
 COPY src ./src
 RUN mvn -B -q package -DskipTests
 
-# Stage 2: lightweight image with only the JRE
-FROM eclipse-temurin:21-jre-alpine
+# Lightweight runtime with only the JRE and a non-root user
+FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
-COPY --from=build /app/target/clean-cash-*.jar app.jar
-USER app
 EXPOSE 8000
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+
+# CI: copy the jar built by the pipeline (run "mvnw package" first)
+FROM runtime AS prebuilt
+COPY target/clean-cash-*.jar app.jar
+USER app
+
+# Default: copy the jar compiled in the build stage
+FROM runtime AS app
+COPY --from=build /app/target/clean-cash-*.jar app.jar
+USER app

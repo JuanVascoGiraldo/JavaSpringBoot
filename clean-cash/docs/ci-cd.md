@@ -58,7 +58,7 @@ No hace falta configurar secretos: se usa el `GITHUB_TOKEN` de cada ejecución, 
 - **Permisos mínimos**: solo lectura del repositorio; `checks: write` y `packages: write` se dan por job.
 - **`-DskipUnitTests=true`**: propiedad del `pom.xml` que salta solo Surefire (`*Test`), para no repetir las unitarias en el job E2E.
 - **`sh ./mvnw`**: funciona aunque el archivo pierda el permiso de ejecución al hacer commit desde Windows.
-- **El `Dockerfile` compila con `-DskipTests`**: las pruebas ya corrieron antes.
+- **El jar se compila fuera de Docker.** El job de Docker compila con `mvnw package` usando la caché de Maven y construye la imagen con `--target prebuilt`, que solo copia el jar. Así no se descargan otra vez todas las dependencias dentro de Docker en cada imagen, lo que provocaba errores 429 (*Too Many Requests*) de Maven Central. Con `docker build .` (sin `--target`) el `Dockerfile` sigue compilando todo por sí mismo, para uso local.
 
 ## Dependabot
 

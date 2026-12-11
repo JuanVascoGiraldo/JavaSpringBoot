@@ -1,0 +1,14 @@
+# Keep the build context small; target/ is needed by the "prebuilt" target
+.git
+.github
+.idea
+.vscode
+*.iml
+.env
+.env.*
+!.env.example
+docs
+postman
+scripts
+target/*
+!target/*.jar

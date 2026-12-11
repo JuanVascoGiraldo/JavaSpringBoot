@@ -59,6 +59,19 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # The jar is built here, with the Maven dependencies from the cache, instead of inside Docker:
+      # downloading everything again in every image build hits Maven Central rate limits (HTTP 429).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: ${{ matrix.project }}/pom.xml
+
+      - name: Build the jar
+        working-directory: ${{ matrix.project }}
+        run: sh ./mvnw -B -ntp package -DskipTests
+
       - uses: docker/setup-buildx-action@v3
 
       - name: Log in to GitHub Container Registry
@@ -85,6 +98,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.project }}
+          target: prebuilt
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
