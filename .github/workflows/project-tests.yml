@@ -50,7 +50,7 @@ jobs:
 
       - name: Keep the raw reports
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.project }}-unit-test-reports
           path: ${{ inputs.project }}/target/surefire-reports/
@@ -92,7 +92,7 @@ jobs:
 
       - name: Keep the raw reports
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.project }}-e2e-test-reports
           path: ${{ inputs.project }}/target/failsafe-reports/
