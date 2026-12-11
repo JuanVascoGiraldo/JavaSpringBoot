@@ -70,7 +70,7 @@ jobs:
 
       - name: Build the jar
         working-directory: ${{ matrix.project }}
-        run: sh ./mvnw -B -ntp package -DskipTests
+        run: mvn -B -ntp package -DskipTests   # Maven preinstalled on the runner
 
       - uses: docker/setup-buildx-action@v3
 

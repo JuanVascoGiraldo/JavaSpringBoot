@@ -36,9 +36,10 @@ jobs:
           cache: maven
           cache-dependency-path: ${{ inputs.project }}/pom.xml
 
-      # "sh ./mvnw" works even if the wrapper lost its executable bit (commits from Windows)
+      # GitHub runners already have Maven 3.9 installed: using it avoids downloading the
+      # Maven distribution from Maven Central in every job (the wrapper does that and gets rate limited)
       - name: Run unit and slice tests (*Test)
-        run: sh ./mvnw test
+        run: mvn test
 
       - name: Publish test report
         if: ${{ !cancelled() }}
@@ -80,7 +81,7 @@ jobs:
       # GitHub runners have Docker, so Testcontainers starts a real PostgreSQL 16.
       # Unit tests already passed in the previous job, so they are skipped here.
       - name: Run E2E tests (*IT) against PostgreSQL
-        run: sh ./mvnw verify -DskipUnitTests=true
+        run: mvn verify -DskipUnitTests=true
 
       - name: Publish test report
         if: ${{ !cancelled() }}

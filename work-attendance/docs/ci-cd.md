@@ -22,8 +22,8 @@ flowchart LR
 
 | Paso | Qué hace | Si falla |
 |---|---|---|
-| **work-attendance · Unit tests** | `./mvnw test` en `work-attendance/` | Se detiene todo |
-| **work-attendance · E2E tests** | `./mvnw verify -DskipUnitTests=true` contra un PostgreSQL 16 real con Testcontainers (los runners de GitHub traen Docker) | Se detiene todo |
+| **work-attendance · Unit tests** | `mvn test` en `work-attendance/` | Se detiene todo |
+| **work-attendance · E2E tests** | `mvn verify -DskipUnitTests=true` contra un PostgreSQL 16 real con Testcontainers (los runners de GitHub traen Docker) | Se detiene todo |
 | **clean-cash · Unit tests** | Lo mismo en `clean-cash/` | No se construyen imágenes |
 | **clean-cash · E2E tests** | Lo mismo en `clean-cash/` | No se construyen imágenes |
 | **Docker image** (una por proyecto, en paralelo) | En un PR solo construye la imagen; en `main` y en tags la publica | — |
@@ -57,8 +57,8 @@ No hace falta configurar secretos: se usa el `GITHUB_TOKEN` de cada ejecución, 
 - **Cancelación**: un push nuevo a la misma rama o PR cancela la ejecución anterior.
 - **Permisos mínimos**: solo lectura del repositorio; `checks: write` y `packages: write` se dan por job.
 - **`-DskipUnitTests=true`**: propiedad del `pom.xml` que salta solo Surefire (`*Test`), para no repetir las unitarias en el job E2E.
-- **`sh ./mvnw`**: funciona aunque el archivo pierda el permiso de ejecución al hacer commit desde Windows.
-- **El jar se compila fuera de Docker.** El job de Docker compila con `mvnw package` usando la caché de Maven y construye la imagen con `--target prebuilt`, que solo copia el jar. Así no se descargan otra vez todas las dependencias dentro de Docker en cada imagen, lo que provocaba errores 429 (*Too Many Requests*) de Maven Central. Con `docker build .` (sin `--target`) el `Dockerfile` sigue compilando todo por sí mismo, para uso local.
+- **`mvn` en lugar de `./mvnw` en el pipeline**: los runners de GitHub ya traen Maven 3.9. El wrapper descargaría la distribución de Maven desde Maven Central en cada job, y esas descargas se rechazan con frecuencia por límite de peticiones. En tu máquina sigue usándose `./mvnw`.
+- **El jar se compila fuera de Docker.** El job de Docker compila con `mvn package` usando la caché de Maven y construye la imagen con `--target prebuilt`, que solo copia el jar. Así no se descargan otra vez todas las dependencias dentro de Docker en cada imagen, lo que provocaba errores 429 (*Too Many Requests*) de Maven Central. Con `docker build .` (sin `--target`) el `Dockerfile` sigue compilando todo por sí mismo, para uso local.
 
 ## Dependabot
 
