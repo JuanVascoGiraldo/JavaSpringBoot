@@ -22,7 +22,7 @@
         <!-- CI runs unit tests in one job and E2E in another: -DskipUnitTests=true skips only *Test -->
         <skipUnitTests>false</skipUnitTests>
         <springdoc.version>2.8.17</springdoc.version>
-        <openpdf.version>2.4.1</openpdf.version>
+        <openpdf.version>4.0.0</openpdf.version>
         <bouncycastle.version>1.87</bouncycastle.version>
     </properties>
 
