@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Fills the HTML email templates (src/main/resources/mail) by replacing {{name}} placeholders,
- * the same simple approach as the Python TemplateRenderService. Templates are cached.
+ * Fills the HTML email templates (src/main/resources/mail) by replacing {{name}} placeholders.
+ * Templates are cached.
  */
 @Component
 public class TemplateRenderer {

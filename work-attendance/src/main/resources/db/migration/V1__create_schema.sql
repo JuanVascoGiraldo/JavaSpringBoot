@@ -1,6 +1,5 @@
--- Relational schema that replaces the MongoDB "users" and "indexes" collections.
--- The manual PK/SK indexes (EMAIL#, EMPLOYEE_NUMBER#, SUPERVISOR#) become
--- UNIQUE constraints, a foreign key and an index on supervisor_id.
+-- Relational schema: employees, their areas and their workdays.
+-- Uniqueness (email, employee number, one workday per day) is enforced by the database.
 
 CREATE TABLE users (
     id              UUID                     PRIMARY KEY,
@@ -23,7 +22,7 @@ CREATE TABLE users (
 CREATE INDEX idx_users_supervisor ON users (supervisor_id);
 CREATE INDEX idx_users_role ON users (role);
 
--- A user can belong to several areas (a list of enums in the original version).
+-- A user can belong to several areas.
 CREATE TABLE user_areas (
     user_id  UUID    NOT NULL,
     area_order INTEGER NOT NULL,

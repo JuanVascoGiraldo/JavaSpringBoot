@@ -17,7 +17,7 @@ import java.time.format.DateTimeParseException;
 
 /**
  * Resolves controller parameters annotated with {@link RequestTimestamp}.
- * Reads the optional TIMESTAMP header (same as the original API) so clients and tests can
+ * Reads the optional TIMESTAMP header so clients and tests can
  * simulate the time of an event; without the header it uses the injected {@link Clock}.
  */
 @Component

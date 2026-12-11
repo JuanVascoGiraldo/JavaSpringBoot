@@ -5,7 +5,7 @@
 | Tema | Cómo se resuelve |
 |---|---|
 | Autenticación | JWT HS256 firmado por la API **y** sesión guardada en la base de datos |
-| Contraseñas | Argon2id (Spring Security + BouncyCastle), compatible con los hashes del backend de Python |
+| Contraseñas | Argon2id (Spring Security + BouncyCastle) en formato PHC estándar |
 | Duración de la sesión | 1 hora; un login nuevo cierra las sesiones anteriores |
 | Verificación de correo | Código de 6 dígitos, 15 minutos, 3 intentos |
 | Recuperación de contraseña | Enlace con token de 32 caracteres, 15 minutos, un solo uso |
@@ -14,7 +14,7 @@
 
 ## Por qué JWT + sesión en base de datos
 
-Un JWT "puro" no se puede revocar: es válido hasta que expira. CleanCash (como el original) guarda una **sesión** y el JWT solo la referencia:
+Un JWT "puro" no se puede revocar: es válido hasta que expira. CleanCash guarda una **sesión** y el JWT solo la referencia:
 
 ```mermaid
 sequenceDiagram
@@ -29,7 +29,7 @@ sequenceDiagram
     A-->>C: {"jwt": "eyJ...", "expiration_date": "..."}
 ```
 
-El JWT contiene `id` (de la sesión), `token`, `user_id`, fechas y `signature` (SHA-256 del id de sesión), igual que el original. Para aceptar una petición, `SessionValidator` comprueba **todo**:
+El JWT contiene `id` (de la sesión), `token`, `user_id`, fechas y `signature` (SHA-256 del id de sesión). Para aceptar una petición, `SessionValidator` comprueba **todo**:
 
 1. La firma HS256 con `JWT_SECRET` (con Nimbus JOSE). Si alguien altera el token, falla aquí.
 2. Que `signature` corresponda al id de la sesión.
@@ -54,15 +54,15 @@ flowchart LR
     AZ -->|protegida y anónimo| E401[401 Invalid session]
 ```
 
-- `SessionAuthenticationFilter` (un `OncePerRequestFilter`) lee `Authorization`, acepta `JWT <token>` (formato original), `Bearer <token>` o el token solo, y si es válido pone el `UUID` del usuario como *principal*.
+- `SessionAuthenticationFilter` (un `OncePerRequestFilter`) lee `Authorization`, acepta `JWT <token>` (el formato del frontend), `Bearer <token>` o el token solo, y si es válido pone el `UUID` del usuario como *principal*.
 - Los controllers lo reciben con `@CurrentUser UUID userId` (una meta-anotación de `@AuthenticationPrincipal`). Nunca se confía en un id de usuario que venga en el body o en la ruta: cada consulta filtra por el usuario autenticado, así que nadie puede leer ni borrar datos de otro (lo verifican las E2E).
 - Rutas públicas: registro, login, validar sesión, solicitar y confirmar recuperación de contraseña, health y documentación. Todo lo demás requiere sesión.
-- `STATELESS`, CSRF desactivado (no hay cookies) y CORS abierto como en el original.
+- `STATELESS`, CSRF desactivado (no hay cookies) y CORS abierto, porque el frontend vive en su propio dominio.
 
 ## Contraseñas con Argon2id
 
-- `PasswordHasher` usa `Argon2PasswordEncoder` con los mismos parámetros que `argon2-cffi` en Python (64 MB de memoria, 3 iteraciones, 4 hilos).
-- Los hashes se guardan en formato PHC (`$argon2id$v=19$m=65536,t=3,p=4$...`), el estándar que también usa Python. Por eso **los usuarios existentes pueden iniciar sesión sin cambiar su contraseña** después de migrar los datos (`PasswordHasherTest` lo comprueba con un hash generado en Python).
+- `PasswordHasher` usa `Argon2PasswordEncoder` con 64 MB de memoria, 3 iteraciones y 4 hilos.
+- Los hashes se guardan en formato PHC (`$argon2id$v=19$m=65536,t=3,p=4$...`), el estándar de Argon2: cualquier implementación con esos parámetros puede verificarlos (`PasswordHasherTest` lo comprueba con un hash creado por otra librería).
 - Si un hash se creó con parámetros más débiles, se recalcula en el siguiente login (`needsRehash`).
 - Argon2 es lento y usa mucha memoria a propósito, para que un ataque de fuerza bruta sea caro.
 

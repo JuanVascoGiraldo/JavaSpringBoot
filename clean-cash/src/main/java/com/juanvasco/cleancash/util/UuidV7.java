@@ -5,8 +5,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Time-ordered UUID (RFC 9562, version 7), the same kind of ids the Python version created
- * with uuid7. Ordered ids keep primary key indexes compact in PostgreSQL.
+ * Time-ordered UUID (RFC 9562, version 7). Ordered ids keep primary key indexes compact in PostgreSQL.
  */
 public final class UuidV7 {
 

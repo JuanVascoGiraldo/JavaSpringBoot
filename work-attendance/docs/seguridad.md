@@ -4,7 +4,7 @@ La API tiene dos modos, controlados por `app.security.enabled`. `SecurityConfig`
 
 | | Modo abierto (default) | Modo Keycloak (perfil `keycloak`) |
 |---|---|---|
-| Para qué | Compatibilidad exacta con la prueba técnica y su frontend | Mostrar autenticación y autorización reales |
+| Para qué | Desarrollo local y demos | Autenticación y autorización reales |
 | Autenticación | Ninguna | JWT emitido por Keycloak (OAuth2 resource server) |
 | Autorización | Ninguna | Por roles del realm |
 

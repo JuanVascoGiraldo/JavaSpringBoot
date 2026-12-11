@@ -21,13 +21,13 @@ class PasswordHasherTest {
     }
 
     @Test
-    @DisplayName("Hashes created by argon2-cffi (Python) are still accepted")
-    void pythonHash() {
-        // Generated with: python -c "from argon2 import PasswordHasher; print(PasswordHasher().hash('Secret123'))"
-        String python = "$argon2id$v=19$m=65536,t=3,p=4$28TCntw6X22mRZyurLKOlQ$"
+    @DisplayName("Standard PHC hashes created by other Argon2 libraries are accepted")
+    void externalHash() {
+        // Created by another Argon2 library with the same parameters (m=65536, t=3, p=4)
+        String external = "$argon2id$v=19$m=65536,t=3,p=4$28TCntw6X22mRZyurLKOlQ$"
                 + "L1KWYbYFnGptqPm/5EWgr7xkVFxZJifT4ZrNWAGuFz8";
-        assertThat(hasher.matches("Secret123", python)).isTrue();
-        assertThat(hasher.matches("Secret124", python)).isFalse();
+        assertThat(hasher.matches("Secret123", external)).isTrue();
+        assertThat(hasher.matches("Secret124", external)).isFalse();
         assertThat(hasher.matches("x", "not-a-hash")).isFalse();
         assertThat(hasher.needsRehash("not-a-hash")).isTrue();
     }

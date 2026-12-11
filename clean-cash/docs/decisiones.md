@@ -2,42 +2,41 @@
 
 Formato ADR breve: contexto, decisión y consecuencias.
 
-## 1. De DynamoDB a PostgreSQL
+## 1. PostgreSQL relacional
 
-- **Contexto.** El original usaba una tabla de DynamoDB con prefijos en la llave e ítems índice mantenidos a mano para correos y usuarios únicos.
+- **Contexto.** Los reportes, los filtros y la detección de duplicados cruzan movimientos, metas y abonos de un usuario, y correos y usuarios no se pueden repetir.
 - **Decisión.** PostgreSQL con una tabla por entidad, `UNIQUE`, llaves foráneas y `CHECK`.
-- **Consecuencias.** Reportes, filtros y duplicados se resuelven con SQL e índices, y la integridad la garantiza la base de datos. Se pierde la escalabilidad horizontal "infinita" de DynamoDB, que esta aplicación no necesita.
+- **Consecuencias.** Reportes, filtros y duplicados se resuelven con SQL e índices, y la integridad la garantiza la base de datos. A cambio, cada cambio de esquema necesita una migración de Flyway.
 
 ## 2. Flyway + `ddl-auto: validate`
 
 - **Decisión.** El esquema vive en SQL versionado; Hibernate solo valida.
 - **Consecuencias.** Esquema revisable y reproducible; la app no arranca si entidades y tablas no coinciden.
 
-## 3. Arquitectura por capas en lugar de CQRS por handlers
+## 3. Arquitectura por capas en lugar de CQRS
 
-- **Contexto.** El original tenía un handler por comando y consulta (`register_bill/handler.py`, `request.py`…), muchos archivos por caso de uso.
+- **Contexto.** CQRS con un handler por comando y consulta separa muy bien cada caso de uso, pero genera muchos archivos por caso.
 - **Decisión.** Un service por agregado (`TransactionService`, `GoalService`…) con métodos por caso de uso.
 - **Consecuencias.** Menos archivos y navegación más directa. Las reglas propias de cada entidad siguen dentro de la entidad.
 
-## 4. Contrato HTTP idéntico
+## 4. Contrato HTTP estable
 
-- **Decisión.** Mismas rutas (con y sin barra final), JSON snake_case, enums numéricos, `error_code` y mensajes, incluido el campo `succes` con su error tipográfico y el 422 con forma de FastAPI.
-- **Consecuencias.** El frontend funciona sin cambios. Algunas rutas no son REST idiomático (`POST /delete/bills/{id}` en lugar de `DELETE`); cambiarlas rompería al cliente.
+- **Decisión.** Rutas con y sin barra final, JSON snake_case, enums numéricos, `error_code` y mensajes fijos, y errores de validación 422 con `{"detail": [{"loc", "msg", "type"}]}`.
+- **Consecuencias.** El frontend no depende de detalles de Java. Algunas rutas no son REST idiomático (`POST /delete/bills/{id}` en lugar de `DELETE`) y la respuesta de cambio de contraseña usa el campo `succes`, porque es lo que el cliente espera.
 
 ## 5. JWT + sesión en base de datos
 
-- **Decisión.** Mantener el diseño original: el JWT referencia una sesión revocable.
+- **Decisión.** El JWT referencia una sesión revocable guardada en la base de datos.
 - **Consecuencias.** Logout y cambio de contraseña invalidan tokens al instante. Cuesta una consulta por petición. Ver [seguridad](seguridad.md).
 
-## 6. Argon2id compatible con Python
+## 6. Argon2id con formato estándar
 
-- **Decisión.** Mismos parámetros y formato PHC que `argon2-cffi`.
-- **Consecuencias.** Al migrar los datos, los usuarios no tienen que restablecer su contraseña. Probado con un hash real generado en Python.
+- **Decisión.** Argon2id con 64 MB, 3 iteraciones y 4 hilos, guardado en formato PHC (`$argon2id$v=19$...`).
+- **Consecuencias.** Hashes lentos de calcular a propósito (fuerza bruta cara) y portables: cualquier librería de Argon2 con esos parámetros los verifica. `PasswordHasherTest` lo comprueba con un hash creado por otra librería.
 
 ## 7. Dinero con `BigDecimal`
 
-- **Contexto.** El original usaba `float`.
-- **Decisión.** `BigDecimal` en Java, `NUMERIC(12,2)` en la base y redondeo `HALF_UP`.
+- **Decisión.** `BigDecimal` en Java, `NUMERIC(12,2)` en la base y redondeo `HALF_UP`; nunca `float` ni `double`.
 - **Consecuencias.** Totales, porcentajes y la tasa de ahorro son exactos.
 
 ## 8. Integraciones detrás de interfaces
@@ -57,24 +56,23 @@ Formato ADR breve: contexto, decisión y consecuencias.
 
 ## 11. Fechas periódicas calculadas desde el inicio
 
-- **Contexto.** El original sumaba un mes a la fecha anterior, así que un cargo del 31 de enero pasaba al 28 de febrero y se quedaba en 28.
+- **Contexto.** Si cada ocurrencia se calcula sumando un mes a la anterior, un cargo del 31 de enero pasa al 28 de febrero y se queda en 28 para siempre.
 - **Decisión.** Cada ocurrencia es `inicio + n periodos`.
 - **Consecuencias.** 31 ene → 28 feb → 31 mar. Cubierto por `ReportServiceTest`.
 
 ## 12. PDF con OpenPDF y gráficas vectoriales
 
-- **Contexto.** El original usaba ReportLab con gráficas.
 - **Decisión.** OpenPDF (libre, LGPL/MPL), dibujando las barras directamente con primitivas vectoriales en lugar de agregar una librería de gráficas.
 - **Consecuencias.** Una dependencia menos y gráficas nítidas a cualquier zoom; el diseño de las gráficas se hace a mano.
 
 ## 13. UUID v7
 
 - **Decisión.** Ids ordenados por tiempo generados en la aplicación (`UuidV7`).
-- **Consecuencias.** Índices de llave primaria compactos en tablas que crecen, y mismo formato que el original. Ver [modelo de datos](modelo-de-datos.md#ids-con-uuid-v7).
+- **Consecuencias.** Índices de llave primaria compactos en tablas que crecen, e ids que se ordenan por fecha de creación. Ver [modelo de datos](modelo-de-datos.md#ids-con-uuid-v7).
 
 ## 14. Controllers delgados con documentación en interfaces
 
-- **Contexto.** Los controllers mezclaban rutas, anotaciones de Swagger y métodos casi idénticos para gastos e ingresos (más de 130 líneas).
+- **Contexto.** Un controller que mezcla rutas, anotaciones de Swagger y métodos casi idénticos para gastos e ingresos crece rápido y es difícil de leer.
 - **Decisión.** Un controller por responsabilidad agrupado en un paquete por dominio, la documentación OpenAPI en interfaces `*Api` junto a cada controller, un solo método por acción con `{kind}` = `bills|incomes`, y `@CurrentUser`.
 - **Consecuencias.** Ningún controller pasa de ~80 líneas y las URLs no cambian. A cambio, la descripción de un endpoint está en otro archivo (la interfaz), por eso cada controller la enlaza en su Javadoc. Ver [arquitectura](arquitectura.md#controllers-delgados).
 
@@ -82,14 +80,3 @@ Formato ADR breve: contexto, decisión y consecuencias.
 
 - **Decisión.** En lugar de agrupar por tipo técnico (`entity/enums`, `entity/converter`), cada dominio tiene su paquete con todo lo suyo: la entidad, sus enums y sus converters. Lo que usan varios dominios va en `entity/common`.
 - **Consecuencias.** Para trabajar en un dominio se abre una sola carpeta. La capa (controller, service, repository) sigue siendo el primer nivel, así que la arquitectura por capas no cambia.
-
-## Errores del original corregidos en la migración
-
-| Error | Efecto en el original | Ahora |
-|---|---|---|
-| `TransactionNotFound` y `PeriodNotValid` se construían con un argumento inexistente (`status_code`) | `TypeError` → 500 | 404 / 400 con su código |
-| `TransactionsIsEnded` se llamaba con un argumento que no acepta | 500 al terminar un movimiento ya terminado | 400, código 4 |
-| Borrar un abono **regresaba** la excepción en lugar de lanzarla | Respondía 200 aunque no se podía | 400, código 1 |
-| El género no se guardaba al registrarse | Siempre quedaba en el valor por defecto | Se guarda |
-| Montos en `float` | Errores de redondeo en totales | `BigDecimal` |
-| Fechas mensuales con desfase | 31 ene → 28 feb → 28 mar | 31 ene → 28 feb → 31 mar |

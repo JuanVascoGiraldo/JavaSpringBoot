@@ -28,7 +28,7 @@ class JwtServiceTest {
             Instant.parse("2026-06-15T18:00:00Z"));
 
     @Test
-    @DisplayName("A signed token round-trips with the same claims as the Python version")
+    @DisplayName("A signed token round-trips with all the session claims")
     void roundTrip() {
         String token = jwt.sign(SessionClaims.of(session));
 

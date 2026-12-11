@@ -6,7 +6,7 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
-/** Money is handled as BigDecimal with 2 decimals (the Python version used float). */
+/** Money is handled as BigDecimal with 2 decimals (never float or double). */
 public final class Money {
 
     private Money() {

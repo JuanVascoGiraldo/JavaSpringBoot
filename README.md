@@ -1,6 +1,6 @@
 # Portafolio Java — Juan Esteban Vasco Giraldo
 
-Backend engineer (fintech) y estudiante de Ingeniería en Sistemas Computacionales en ESCOM-IPN. Este repositorio reúne proyectos que migré de Python (FastAPI) a **Java 21 + Spring Boot 3.5**, con el mismo contrato HTTP que las versiones originales, para que sus frontends funcionen sin cambios.
+Backend engineer (fintech) y estudiante de Ingeniería en Sistemas Computacionales en ESCOM-IPN. Este repositorio reúne APIs backend que construí con **Java 21 + Spring Boot 3.5**, con pruebas unitarias y E2E, documentación y CI/CD.
 
 | Proyecto | Qué es | Destacado |
 |---|---|---|
@@ -29,7 +29,15 @@ Cada proyecto separa las pruebas en dos niveles:
 | work-attendance | 59 | 48 |
 | clean-cash | 67 | 29 |
 
-Cada proyecto tiene su pipeline de **GitHub Actions** (`.github/workflows/ci-cd.yml`): pruebas unitarias, pruebas E2E con PostgreSQL y publicación de la imagen Docker en GitHub Container Registry.
+## CI/CD
+
+Un solo pipeline de **GitHub Actions** ([`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml)) prueba los dos proyectos en orden:
+
+1. `work-attendance`: pruebas unitarias → pruebas E2E con PostgreSQL.
+2. `clean-cash`: lo mismo, solo si el primero pasó.
+3. Imágenes Docker de los dos proyectos; en `main` y en tags `v*` se publican en GitHub Container Registry.
+
+Los detalles están en `docs/ci-cd.md` de cualquiera de los proyectos.
 
 ## Ejecutar un proyecto
 

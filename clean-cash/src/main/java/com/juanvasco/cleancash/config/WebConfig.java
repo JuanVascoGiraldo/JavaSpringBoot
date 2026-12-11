@@ -11,7 +11,7 @@ import org.springframework.web.filter.UrlHandlerFilter;
 public class WebConfig {
 
     /**
-     * The FastAPI routes were declared with and without a trailing slash ("/bills/", "/login").
+     * Clients call the routes with and without a trailing slash ("/bills/", "/login").
      * This filter removes the trailing slash before anything else runs (security included),
      * so both forms reach the same endpoint and the frontend does not need changes.
      */

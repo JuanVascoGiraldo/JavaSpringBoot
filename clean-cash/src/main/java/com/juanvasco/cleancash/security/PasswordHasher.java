@@ -4,9 +4,8 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Argon2id password hashing with the same parameters as argon2-cffi in the Python version
- * (64 MB, 3 iterations, 4 lanes). Hashes are stored in the standard PHC format, so passwords
- * hashed by the old backend can still be verified after migrating the data.
+ * Argon2id password hashing (64 MB, 3 iterations, 4 lanes). Hashes use the standard PHC format,
+ * so hashes created by other Argon2 implementations with the same parameters are also valid.
  */
 @Component
 public class PasswordHasher {

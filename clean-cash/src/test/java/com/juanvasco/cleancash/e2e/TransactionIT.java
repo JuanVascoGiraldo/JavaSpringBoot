@@ -54,7 +54,7 @@ class TransactionIT extends E2ETestBase {
     }
 
     @Test
-    @DisplayName("Business rules answer with the original error codes")
+    @DisplayName("Business rules answer with their error codes")
     void businessErrors() {
         Map<String, Object> noPeriod = bill("Sin periodo", 100, today());
         noPeriod.put("is_unique", false);

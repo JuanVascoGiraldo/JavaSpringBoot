@@ -84,22 +84,21 @@ erDiagram
 
 Todas las tablas tienen además `created_at` y `updated_at`.
 
-## De DynamoDB a PostgreSQL
+## Integridad en la base de datos
 
-La versión original usaba **una sola tabla de DynamoDB**: todo lo de un usuario vivía bajo `PK = USER#<id>` con prefijos en la llave de ordenamiento (`EMAIL#`, `SESSION#`, `TRANSACTION#`, `GOAL#`, `PAYMENT#`…), más ítems "índice" para buscar por correo, usuario o token de recuperación.
+Cada tipo de dato es una tabla, y las búsquedas y reglas de unicidad las resuelve PostgreSQL:
 
-| En DynamoDB | En PostgreSQL |
+| Regla | Cómo se garantiza |
 |---|---|
-| Prefijo de la llave de ordenamiento | Una tabla por tipo de ítem |
-| Ítem índice `EMAIL#correo` | `UNIQUE (value)` en `user_emails` |
-| Ítem índice `USERNAME#usuario` | `UNIQUE (username)` |
-| Abonos dentro de la meta | Tabla `goal_payments` con llave foránea |
-| Validar en código que el concepto corresponda al tipo | `CHECK` de la base de datos |
-| — | `ON DELETE CASCADE`: borrar un usuario borra todo lo suyo |
+| Un correo no se repite entre usuarios | `UNIQUE (value)` en `user_emails` |
+| Un nombre de usuario no se repite | `UNIQUE (username)` |
+| Los abonos pertenecen a una meta | Tabla `goal_payments` con llave foránea |
+| El concepto corresponde al tipo de movimiento | `CHECK` de la base de datos |
+| Borrar un usuario borra todo lo suyo | `ON DELETE CASCADE` |
 
 ## Decisiones del esquema
 
-**Correos en su propia tabla.** Igual que en el original, un usuario puede tener varios correos, uno principal (`is_primary`) y cada uno con su estado de verificación.
+**Correos en su propia tabla.** Un usuario puede tener varios correos, uno principal (`is_primary`) y cada uno con su estado de verificación.
 
 **Conceptos en dos columnas.** `bill_concept` y `income_concept` en lugar de una sola, con un `CHECK` que exige la que corresponde al `type`. Así cada columna tiene un solo significado.
 
@@ -123,7 +122,6 @@ La versión original usaba **una sola tabla de DynamoDB**: todo lo de un usuario
 Los ids se generan en la aplicación con `UuidV7.generate(Instant)`:
 
 - **Ordenados por tiempo.** Los primeros 48 bits son el milisegundo de creación, así que cada id nuevo va al final del índice B-tree de la llave primaria (como un autoincremental), en lugar de caer en una página al azar como un UUID v4. Esto reduce la fragmentación en tablas que crecen mucho, como `transactions`.
-- **Iguales al original**, que también generaba UUID v7.
 - **Disponibles antes de guardar**, útiles para logs y pruebas sin base de datos.
 - Java no trae generador de v7 (`UUID` solo genera v3 y v4), por eso existe la clase.
 

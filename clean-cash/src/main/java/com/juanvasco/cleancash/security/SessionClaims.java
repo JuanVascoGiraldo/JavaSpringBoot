@@ -9,7 +9,7 @@ import java.util.HexFormat;
 import java.util.UUID;
 
 /**
- * Content of the session JWT, with the same claims as the Python SessionContainer:
+ * Content of the session JWT, with these claims:
  * id, token, user_id, expire_at, created_at, updated_at and signature (SHA-256 of the session id).
  */
 public record SessionClaims(

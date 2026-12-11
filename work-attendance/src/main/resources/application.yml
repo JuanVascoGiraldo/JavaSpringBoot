@@ -1,5 +1,5 @@
 server:
-  # Same port as the FastAPI version: the frontend points to http://127.0.0.1:8000/api
+  # The frontend points to http://127.0.0.1:8000/api
   port: ${PORT:8000}
 
 spring:
@@ -22,7 +22,7 @@ spring:
     enabled: true
     locations: classpath:db/migration
   jackson:
-    # snake_case JSON, same as Pydantic in the original version
+    # snake_case JSON
     property-naming-strategy: SNAKE_CASE
     serialization:
       write-dates-as-timestamps: false

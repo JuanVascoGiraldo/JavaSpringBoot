@@ -60,7 +60,7 @@ Cada controller solo declara rutas y llama a un service:
 | `UserController` | crear, actualizar, login, consultar por id y por rol | `UserService` |
 | `AttendanceController` | `/{userId}/check`, `/by-supervisor/{id}` | `AttendanceService` |
 
-Los dos comparten el prefijo `/api/users` para mantener las URLs del original.
+Los dos comparten el prefijo `/api/users`.
 
 Cada dominio es un paquete (`controller/user`, `controller/attendance`, `controller/health`) con **dos archivos: las llamadas en el controller y la documentación OpenAPI en una interfaz** (`UserApi`, `AttendanceApi`, `HealthApi`): ahí están `@Tag`, `@Operation`, `@ApiResponse` con los errores de cada endpoint y la descripción del header `TIMESTAMP`. El controller implementa la interfaz y solo conserva las rutas y la validación:
 
@@ -143,7 +143,7 @@ public AttendanceService(UserRepository userRepository,
 
 ## Manejo de errores
 
-Las reglas de negocio lanzan subclases de `ApiException`, cada una con su `name`, mensaje y código HTTP. `GlobalExceptionHandler` (`@RestControllerAdvice`) produce siempre el mismo formato que la versión FastAPI:
+Las reglas de negocio lanzan subclases de `ApiException`, cada una con su `name`, mensaje y código HTTP. `GlobalExceptionHandler` (`@RestControllerAdvice`) produce siempre el mismo formato:
 
 ```json
 { "name": "check_out_without_check_in", "message": "Cannot check out because check in was not registered." }

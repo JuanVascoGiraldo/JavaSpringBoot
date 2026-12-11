@@ -48,7 +48,7 @@ public class SessionValidator {
                 .map(session -> new ValidSession(session.getUserId(), session.getExpirationDate()));
     }
 
-    /** Accepts "JWT <token>" (the original format), "Bearer <token>" or the bare token. */
+    /** Accepts "JWT <token>" (the format the frontend sends), "Bearer <token>" or the bare token. */
     static String stripScheme(String header) {
         String value = header.trim();
         for (String scheme : new String[]{"JWT ", "Bearer "}) {

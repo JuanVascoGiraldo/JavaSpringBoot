@@ -2,6 +2,6 @@ package com.juanvasco.cleancash.dto.user;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** The original API spells the field "succes"; it is kept so the frontend keeps working. */
+/** The field is spelled "succes": that is the name the frontend reads. */
 public record PasswordChangedResponse(@JsonProperty("succes") boolean succes) {
 }

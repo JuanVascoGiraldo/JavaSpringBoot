@@ -49,12 +49,12 @@ Con la bandeja de correo, las pruebas leen el enlace de recuperación del HTML y
 |---|---|
 | `InputRulesTest` | Nombres con acentos, usuario, fuerza y confirmación de contraseña, con sus códigos de error |
 | `JwtServiceTest` | Ida y vuelta del JWT, firma con otra llave, token alterado, `signature` falsa, secreto corto, esquemas del header |
-| `PasswordHasherTest` | Argon2id con sal, y que **un hash generado en Python** se acepte |
+| `PasswordHasherTest` | Argon2id con sal, y que se acepte un hash PHC creado por otra librería de Argon2 |
 | `VerificationTest` | 3 intentos, código vencido, sesión activa/cerrada, enlace de un solo uso |
 | `GoalTest` | Objetivo de metas periódicas, progreso, cierre automático, abonos borrados, metas futuras |
 | `TransactionTest` | Subtipos, banderas `can_be_updated`/`can_be_finished`, actualización parcial |
 | `TransactionServiceTest` | Periodo gana sobre `is_unique`, reglas con códigos, terminar movimientos, aislamiento gasto/ingreso |
-| `GoalServiceTest` | Reglas de periodo, abonos solo en curso, borrar abono en meta completada (bug del original) |
+| `GoalServiceTest` | Reglas de periodo, abonos solo en curso, borrar abono en meta completada |
 | `StatementImportServiceTest` | Decodificación base64/data URL, límites, SHA-256, duplicados al importar, límite de 300 |
 | `StatementNormalizerTest` | Filas inválidas, montos, categorías desconocidas, recortes, totales con tolerancia, duplicados contados |
 | `AnthropicStatementParserTest` | Sin API key → 503, forma de la petición (tool forzada, documento, catálogo), errores de PDF vs. de cuenta |

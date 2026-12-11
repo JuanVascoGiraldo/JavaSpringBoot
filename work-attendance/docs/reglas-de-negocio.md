@@ -4,7 +4,7 @@ Todas las reglas de horario viven en `AttendancePolicy` y en la entidad `WorkAtt
 
 ## Horario y tolerancias
 
-Valores de la prueba técnica, configurables en `application.yml`:
+Valores por defecto, configurables en `application.yml`:
 
 | Concepto | Valor |
 |---|---|
@@ -68,7 +68,7 @@ Los límites son inclusivos: entrar exactamente a las 09:15:00 es puntual y a la
 
 ## El header `TIMESTAMP`
 
-Igual que en la versión original, el cliente puede enviar la hora del evento en el header `TIMESTAMP`. Así el frontend (o una prueba) puede simular cualquier hora.
+El cliente puede enviar la hora del evento en el header `TIMESTAMP`. Así el frontend (o una prueba) puede simular cualquier hora.
 
 - Se acepta con zona (`2026-04-10T15:05:00Z`, `...+00:00`) o sin ella (se asume UTC).
 - Si no se envía, se usa la hora del servidor (`Clock`).
@@ -82,7 +82,7 @@ La lectura la hace `RequestTimestampResolver`, un `HandlerMethodArgumentResolver
 - Cada usuario pertenece al menos a un área; las áreas repetidas se eliminan.
 - El supervisor asignado debe existir y tener rol `SUPERVISOR` (2) o `ADMIN` (3). Si no: 400 `supervisor_not_found`.
 - La actualización es **parcial**: solo cambian los campos que vienen en el body.
-- El login de la prueba técnica es correo + número de empleado. No es autenticación real; para eso está el modo Keycloak ([seguridad](seguridad.md)).
+- El login es correo + número de empleado. No es autenticación real; para eso está el modo Keycloak ([seguridad](seguridad.md)).
 
 ## Vista del supervisor
 

@@ -20,8 +20,7 @@ import java.util.List;
 
 /**
  * Stateless security: every protected request must carry a valid session JWT.
- * Without it the API answers 401 {"error_code": 401, "message": "Invalid session"},
- * exactly like the FastAPI version.
+ * Without it the API answers 401 {"error_code": 401, "message": "Invalid session"}.
  */
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfig {
@@ -64,7 +63,7 @@ public class SecurityConfig {
         };
     }
 
-    /** The original API allowed any origin; the frontend runs on its own domain. */
+    /** Any origin is allowed: the frontend runs on its own domain. */
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();

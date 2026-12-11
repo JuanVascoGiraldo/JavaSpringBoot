@@ -39,24 +39,24 @@ erDiagram
     }
 ```
 
-## De MongoDB a PostgreSQL
+## Integridad en la base de datos
 
-La versión original guardaba usuarios en una colección y mantenía a mano una colección de "índices" (`EMAIL#...`, `EMPLOYEE_NUMBER#...`, `SUPERVISOR#...`) para buscar y evitar duplicados. En PostgreSQL eso lo resuelve la base de datos:
+Las reglas de unicidad no dependen solo del código: las garantiza PostgreSQL.
 
-| En MongoDB | En PostgreSQL |
+| Regla | Cómo se garantiza |
 |---|---|
-| Documento índice `EMAIL#correo` | `UNIQUE (email)` |
-| Documento índice `EMPLOYEE_NUMBER#num` | `UNIQUE (employee_number)` |
-| Documento índice `SUPERVISOR#id` | Llave foránea `supervisor_id` + índice `idx_users_supervisor` |
-| Lista de áreas dentro del usuario | Tabla `user_areas` (`@ElementCollection` en JPA) |
-| Validar a mano que no haya dos jornadas el mismo día | `UNIQUE (user_id, attendance_date)` |
-| — | `CHECK` de rangos de enums y de que la salida no sea anterior a la entrada |
+| Un correo por empleado | `UNIQUE (email)` |
+| Un número de empleado por empleado | `UNIQUE (employee_number)` |
+| El supervisor existe | Llave foránea `supervisor_id` + índice `idx_users_supervisor` |
+| Varias áreas por empleado | Tabla `user_areas` (`@ElementCollection` en JPA) |
+| Una sola jornada por empleado y día | `UNIQUE (user_id, attendance_date)` |
+| Valores válidos | `CHECK` de rangos de enums y de que la salida no sea anterior a la entrada |
 
 Las validaciones de la aplicación siguen existiendo (dan mensajes claros), pero la base de datos es la última barrera: si dos peticiones llegan al mismo tiempo, una gana y la otra recibe 409.
 
 ## Enums con código numérico
 
-El JSON y la base de datos usan números (`role: 3`, `status: 2`), igual que la versión original. En Java son enums con nombre:
+El JSON y la base de datos usan números (`role: 3`, `status: 2`). En Java son enums con nombre:
 
 ```java
 public enum Role implements CodedEnum {
@@ -82,7 +82,7 @@ public enum Role implements CodedEnum {
 | Archivo | Contenido |
 |---|---|
 | `V1__create_schema.sql` | Tablas, llaves, índices y `CHECK` |
-| `V2__seed_demo_users.sql` | Usuarios de demostración (los mismos ids del README original) |
+| `V2__seed_demo_users.sql` | Usuarios de demostración |
 
 - Flyway aplica las migraciones al arrancar y guarda cuáles corrió en `flyway_schema_history`.
 - Hibernate está en `ddl-auto: validate`: **no** crea ni altera tablas, solo verifica que las entidades coincidan con el esquema. Si no coinciden, la aplicación no arranca.

@@ -1,0 +1,99 @@
+# Reusable workflow: unit tests and then E2E tests of ONE project of the portfolio.
+# It is called by ci-cd.yml once per project.
+name: Project tests
+
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: Folder of the project (work-attendance or clean-cash)
+        required: true
+        type: string
+
+env:
+  JAVA_VERSION: "21"
+  # Maven 3.9+ adds these to every command: batch mode and no download progress in the logs
+  MAVEN_ARGS: "-B -ntp"
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: write   # test report shown in the PR
+    defaults:
+      run:
+        working-directory: ${{ inputs.project }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: ${{ inputs.project }}/pom.xml
+
+      # "sh ./mvnw" works even if the wrapper lost its executable bit (commits from Windows)
+      - name: Run unit and slice tests (*Test)
+        run: sh ./mvnw test
+
+      - name: Publish test report
+        if: ${{ !cancelled() }}
+        uses: mikepenz/action-junit-report@v5
+        with:
+          check_name: ${{ inputs.project }} · unit tests
+          report_paths: ${{ inputs.project }}/target/surefire-reports/TEST-*.xml
+          detailed_summary: true
+
+      - name: Keep the raw reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.project }}-unit-test-reports
+          path: ${{ inputs.project }}/target/surefire-reports/
+          retention-days: 7
+
+  e2e-tests:
+    name: E2E tests
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      checks: write
+    defaults:
+      run:
+        working-directory: ${{ inputs.project }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: ${{ inputs.project }}/pom.xml
+
+      # GitHub runners have Docker, so Testcontainers starts a real PostgreSQL 16.
+      # Unit tests already passed in the previous job, so they are skipped here.
+      - name: Run E2E tests (*IT) against PostgreSQL
+        run: sh ./mvnw verify -DskipUnitTests=true
+
+      - name: Publish test report
+        if: ${{ !cancelled() }}
+        uses: mikepenz/action-junit-report@v5
+        with:
+          check_name: ${{ inputs.project }} · E2E tests
+          report_paths: ${{ inputs.project }}/target/failsafe-reports/TEST-*.xml
+          detailed_summary: true
+
+      - name: Keep the raw reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.project }}-e2e-test-reports
+          path: ${{ inputs.project }}/target/failsafe-reports/
+          retention-days: 7

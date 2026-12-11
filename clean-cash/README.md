@@ -2,21 +2,22 @@
 
 Autor: **Juan Esteban Vasco Giraldo**
 
-API de finanzas personales: gastos e ingresos (únicos o periódicos), metas de ahorro, reportes en PDF por correo e importación de estados de cuenta bancarios leídos con IA. Es la migración a **Java 21 + Spring Boot 3.5 + PostgreSQL** del backend original en FastAPI (`ADS-Backend`). Conserva **el mismo contrato HTTP** (rutas, JSON en snake_case, códigos y mensajes de error), así que el frontend de CleanCash funciona sin cambios.
+API de finanzas personales: gastos e ingresos (únicos o periódicos), metas de ahorro, reportes en PDF por correo e importación de estados de cuenta bancarios leídos con IA. Hecha con **Java 21 + Spring Boot 3.5 + PostgreSQL**.
 
 Forma parte de mi [portafolio de Java](../README.md).
 
-| | Versión original | Esta versión |
-|---|---|---|
-| Lenguaje / framework | Python, FastAPI, Pydantic | Java 21, Spring Boot 3.5, Bean Validation |
-| Persistencia | DynamoDB (una sola tabla con prefijos `USER#`, `TRANSACTION#`…) | PostgreSQL 16 con Spring Data JPA (Hibernate) |
-| Esquema | Implícito en el código | Migraciones versionadas con **Flyway** |
-| Arquitectura | CQRS por handlers (application / domain / infrastructure) | Por capas: controller → service → repository |
-| Autenticación | JWT HS256 + sesión en base de datos | Lo mismo, con **Spring Security** y Nimbus JOSE |
-| Contraseñas | Argon2 (argon2-cffi) | Argon2id (Spring Security + BouncyCastle), compatible con los hashes existentes |
-| PDF | ReportLab | OpenPDF |
-| IA | SDK de Anthropic | Claude Messages API con `RestClient` |
-| Pruebas | — | 67 pruebas unitarias y de capa (**JUnit 5, Mockito, AssertJ**) + 29 pruebas **E2E** (**RestAssured + Testcontainers**) |
+| | |
+|---|---|
+| Lenguaje / framework | Java 21, Spring Boot 3.5, Bean Validation |
+| Persistencia | PostgreSQL 16 con Spring Data JPA (Hibernate) |
+| Esquema | Versionado con **Flyway** |
+| Arquitectura | Por capas: controller → service → repository, con paquetes por dominio |
+| Autenticación | JWT HS256 + sesión revocable en base de datos, con **Spring Security** y Nimbus JOSE |
+| Contraseñas | Argon2id (Spring Security + BouncyCastle) |
+| PDF | OpenPDF, con gráficas vectoriales |
+| IA | Claude Messages API con `RestClient` (*tool use*) |
+| Pruebas | 67 pruebas unitarias y de capa (**JUnit 5, Mockito, AssertJ**) + 29 pruebas **E2E** (**RestAssured + Testcontainers**) |
+| CI/CD | GitHub Actions + imagen Docker en GitHub Container Registry |
 
 ## Documentación
 
@@ -54,7 +55,7 @@ src/main/java/com/juanvasco/cleancash
 │   ├── goal       Goal, GoalPayment, GoalType
 │   ├── report     ReportType
 │   └── common     CodedEnum, CodedEnumConverter, FinancialPeriod (compartidos)
-├── dto            Requests (con Bean Validation) y responses en el formato JSON original
+├── dto            Requests (con Bean Validation) y responses, en JSON snake_case
 ├── integration
 │   ├── mail       MailGateway (SMTP o solo log), plantillas HTML y correos
 │   ├── anthropic  AnthropicStatementParser (Claude Messages API)
@@ -109,7 +110,7 @@ Sin configuración extra la API funciona completa, excepto que los correos solo 
 | Service | `InputRulesTest`, `TransactionServiceTest`, `GoalServiceTest`, `StatementImportServiceTest` | Reglas con sus códigos de error, con repositorios simulados con **Mockito** |
 | Estados de cuenta | `StatementNormalizerTest`, `AnthropicStatementParserTest` | La respuesta de Claude no se da por buena: filas inválidas, montos, categorías desconocidas, totales, duplicados, forma de la petición |
 | Reportes | `ReportServiceTest`, `PdfReportRendererTest`, `EmailNotificationServiceTest` | Expansión de periodos sin desfase de fechas, textos del periodo en español, contenido del PDF y del correo |
-| Seguridad | `JwtServiceTest`, `PasswordHasherTest` | Firma y verificación del JWT, compatibilidad con hashes Argon2 generados en Python |
+| Seguridad | `JwtServiceTest`, `PasswordHasherTest` | Firma y verificación del JWT, compatibilidad con hashes Argon2 estándar (formato PHC) |
 | Repository | `TransactionRepositoryTest` (`@DataJpaTest`) | Migraciones Flyway, borrado lógico, llaves foráneas, carga de metas con sus abonos |
 
 ### End-to-end (`*IT`, Failsafe)
@@ -138,11 +139,11 @@ $env:E2E_JDBC_URL="jdbc:postgresql://localhost:5433/clean_cash_e2e"; .\mvnw.cmd 
 
 ### CI/CD
 
-Cada push y pull request corre en **GitHub Actions** ([`ci-cd.yml`](.github/workflows/ci-cd.yml)): pruebas unitarias → pruebas E2E contra PostgreSQL → construcción de la imagen Docker. En `main` y en tags `v*` la imagen se publica en GitHub Container Registry. Detalles en [docs/ci-cd.md](docs/ci-cd.md).
+El pipeline de **GitHub Actions** está en la raíz del repositorio ([`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml)) y prueba los dos proyectos en orden: primero `work-attendance`, después `clean-cash` (unitarias → E2E contra PostgreSQL en cada uno), y al final construye las imágenes Docker. En `main` y en tags `v*` las publica en GitHub Container Registry. Detalles en [docs/ci-cd.md](docs/ci-cd.md).
 
 ## API
 
-Todas las rutas aceptan la barra final o no (`/bills` y `/bills/`), como la versión original. Las protegidas llevan el header `Authorization: JWT <token>` (también se acepta `Bearer`).
+Todas las rutas aceptan la barra final o no (`/bills` y `/bills/`). Las protegidas llevan el header `Authorization: JWT <token>` (también se acepta `Bearer`).
 
 | Método | Ruta | Descripción |
 |---|---|---|
@@ -173,10 +174,9 @@ Todas las rutas aceptan la barra final o no (`/bills` y `/bills/`), como la vers
 
 Errores: los de negocio responden `{"error_code": n, "message": "..."}` con su código HTTP; los de validación, `422 {"detail": [{"loc": [...], "msg": "...", "type": "..."}]}`.
 
-## Decisiones de la migración
+## Decisiones de diseño
 
-- **Errores corregidos de la versión original.** `TransactionNotFound` y `PeriodNotValid` se construían con un argumento inexistente y terminaban en 500; terminar un movimiento llamaba a `TransactionsIsEnded` con un argumento que no acepta; borrar un abono *regresaba* la excepción en lugar de lanzarla (respondía 200); y el género no se guardaba al registrarse.
-- **Dinero con `BigDecimal`** y `NUMERIC(12,2)` en lugar de `float`, para no acumular errores de redondeo en totales y porcentajes.
+- **Dinero con `BigDecimal`** y `NUMERIC(12,2)` nunca `float`, para no acumular errores de redondeo en totales y porcentajes.
 - **Fechas periódicas sin desfase.** Cada ocurrencia se calcula desde la fecha de inicio (`start.plusMonths(n)`), así que un cargo del 31 de enero sigue el 28 de febrero y vuelve al 31 de marzo.
 - **Integraciones detrás de interfaces.** `MailGateway` y `StatementParser` se pueden sustituir en las pruebas; la URL de Claude es configurable para usar un servidor falso en las E2E.
 - **La lectura del estado de cuenta no ocupa una conexión a la base de datos** mientras espera a Claude (puede tardar minutos); solo la importación es transaccional.

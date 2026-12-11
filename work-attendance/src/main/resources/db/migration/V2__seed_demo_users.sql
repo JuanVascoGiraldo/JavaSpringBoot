@@ -1,4 +1,4 @@
--- Demo users (the same ones listed in the README of the MongoDB version).
+-- Demo users (listed in the README).
 -- Areas: 1=Operations, 2=Logistics, 3=Human Resources, 4=Finance, 5=IT
 -- Roles: 1=USER, 2=SUPERVISOR, 3=ADMIN
 

@@ -22,7 +22,7 @@ import static com.juanvasco.cleancash.controller.transaction.TransactionKind.PAT
 
 /**
  * Bills and incomes with one set of methods: {kind} is "bills" or "incomes",
- * so /api/transactions/bills and /api/transactions/incomes keep working as in the original API.
+ * so one method serves both /api/transactions/bills and /api/transactions/incomes.
  * Documentation in {@link TransactionApi}.
  */
 @RestController

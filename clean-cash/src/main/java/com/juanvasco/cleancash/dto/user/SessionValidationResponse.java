@@ -3,7 +3,7 @@ package com.juanvasco.cleancash.dto.user;
 import java.time.Instant;
 import java.util.UUID;
 
-/** An invalid session answers with the zero UUID and year 1, like the Python defaults. */
+/** An invalid session answers with the zero UUID and year 1, so the response always has the same shape. */
 public record SessionValidationResponse(UUID userId, Instant validUntil, boolean valid) {
 
     private static final UUID NO_USER = new UUID(0, 0);

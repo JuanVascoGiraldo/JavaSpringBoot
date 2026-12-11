@@ -8,7 +8,7 @@ import java.time.LocalDate;
 
 /**
  * Sign-up. Name, username and password rules are checked in the service, because the
- * original API answers them with specific error codes (400) instead of a generic 422.
+ * API answers them with specific error codes (400) instead of a generic 422.
  */
 public record RegisterRequest(
         @NotNull String name,

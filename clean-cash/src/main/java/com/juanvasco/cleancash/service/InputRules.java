@@ -7,7 +7,7 @@ import com.juanvasco.cleancash.exception.PasswordIsNotValidException;
 import java.util.regex.Pattern;
 
 /**
- * Validation rules that the original API reports with their own error codes
+ * Validation rules that the API reports with their own error codes
  * (AttributeIsNotValid = 0, PasswordIsNotValid = 1, PasswordDontMatch = 2).
  */
 public final class InputRules {
@@ -41,7 +41,7 @@ public final class InputRules {
         }
     }
 
-    /** Both passwords must be valid and equal (same order of checks as the original). */
+    /** Both passwords must be valid and equal. */
     public static void requireNewPassword(String password, String rePassword) {
         requireValidPassword(password);
         requireValidPassword(rePassword);

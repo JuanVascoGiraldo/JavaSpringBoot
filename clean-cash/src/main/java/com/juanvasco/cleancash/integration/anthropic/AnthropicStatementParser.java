@@ -154,7 +154,7 @@ public class AnthropicStatementParser implements StatementParser {
         return body;
     }
 
-    /** JSON schema of the tool, the same one used by the Python version. */
+    /** JSON schema of the tool: the model must answer with exactly this structure. */
     private ObjectNode tool() {
         ObjectNode tool = mapper.createObjectNode();
         tool.put("name", TOOL_NAME);

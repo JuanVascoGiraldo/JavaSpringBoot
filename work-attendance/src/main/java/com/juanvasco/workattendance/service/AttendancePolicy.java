@@ -36,7 +36,7 @@ public final class AttendancePolicy {
         }
     }
 
-    /** Values from the technical test: check-in 9:00, check-out 17:00, late after 9:15, absent after 10:00. */
+    /** Default working hours: check-in 9:00, check-out 17:00, late after 9:15, absent after 10:00. */
     public static AttendancePolicy defaults() {
         return new AttendancePolicy(ZoneId.of("America/Mexico_City"), LocalTime.of(9, 0),
                 LocalTime.of(17, 0), Duration.ofMinutes(15), Duration.ofMinutes(60));

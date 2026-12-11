@@ -48,7 +48,7 @@ class AuthIT extends E2ETestBase {
     }
 
     @Test
-    @DisplayName("Sign-up validates names, username and password like the original API")
+    @DisplayName("Sign-up validates names, username and password with their error codes")
     void signUpValidation() {
         Map<String, Object> badName = newUser("a@e2e.test");
         badName.put("name", "Ana123");

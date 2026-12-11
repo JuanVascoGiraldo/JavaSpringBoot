@@ -20,7 +20,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Checks and team attendance. Same /api/users routes as the original API.
+ * Checks and team attendance. Shares the /api/users prefix with UserController.
  * The OpenAPI documentation lives in {@link AttendanceApi}.
  */
 @RestController

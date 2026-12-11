@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Same response formats as the FastAPI version:
+ * Response formats:
  * <ul>
  *   <li>business errors: {"error_code": 4, "message": "..."} with their HTTP status;</li>
  *   <li>invalid input: 422 {"detail": [{"loc": ["body", "field"], "msg": "...", "type": "..."}]};</li>

@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /**
  * Enum with a stable numeric code: it is what travels in the JSON
- * and what is stored in the database, as in the Python version.
+ * and what is stored in the database.
  */
 public interface CodedEnum {
 

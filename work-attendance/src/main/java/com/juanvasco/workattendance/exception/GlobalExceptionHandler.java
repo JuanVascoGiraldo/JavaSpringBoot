@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Centralized error handling, with the same format as the FastAPI ErrorMiddleWare:
+ * Centralized error handling, with a single format:
  * {"name": "...", "message": "..."} plus an "errors" list for validation failures.
  */
 @RestControllerAdvice

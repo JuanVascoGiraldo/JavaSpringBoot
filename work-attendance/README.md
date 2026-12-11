@@ -2,20 +2,21 @@
 
 Autor: **Juan Esteban Vasco Giraldo**
 
-API de gestión de asistencia laboral por roles. Es la migración a **Java 21 + Spring Boot 3.5 + PostgreSQL** del backend original en FastAPI + MongoDB de la prueba técnica *WorkAttendance*. Conserva **exactamente el mismo contrato HTTP**, así que el frontend de React de esa prueba funciona sin cambios.
+API de gestión de asistencia laboral por roles: alta de empleados, marcajes de entrada y salida con reglas de puntualidad, horas trabajadas y vista de asistencia del equipo para supervisores. Hecha con **Java 21 + Spring Boot 3.5 + PostgreSQL**.
 
 Forma parte de mi [portafolio de Java](../README.md).
 
-| | Versión original | Esta versión |
-|---|---|---|
-| Lenguaje / framework | Python 3.10, FastAPI, Pydantic | Java 21, Spring Boot 3.5, Bean Validation |
-| Persistencia | MongoDB (Motor) con índices manuales PK/SK | PostgreSQL 16 con Spring Data JPA (Hibernate) |
-| Esquema | Implícito en los DAO | Migraciones versionadas con **Flyway** |
-| Arquitectura | application / domain / infrastructure | Por capas: controller → service → repository |
-| Inyección de dependencias | Contenedor propio por *type hints* | Contenedor de Spring (inyección por constructor) |
-| Errores | `ErrorMiddleWare` | `@RestControllerAdvice` con el mismo formato JSON |
-| Seguridad | Login por correo + número de empleado | Lo mismo, más un perfil opcional con **Keycloak** (OAuth2/JWT) |
-| Pruebas | — | 59 pruebas unitarias y de capa (**JUnit 5, Mockito, MockMvc**) + 48 pruebas **E2E** (**RestAssured + Testcontainers**) |
+| | |
+|---|---|
+| Lenguaje / framework | Java 21, Spring Boot 3.5, Bean Validation |
+| Persistencia | PostgreSQL 16 con Spring Data JPA (Hibernate) |
+| Esquema | Versionado con **Flyway** |
+| Arquitectura | Por capas: controller → service → repository, con paquetes por dominio |
+| Inyección de dependencias | Contenedor de Spring (inyección por constructor) |
+| Errores | `@RestControllerAdvice` con un formato JSON único |
+| Seguridad | Login por correo + número de empleado, y un perfil opcional con **Keycloak** (OAuth2/JWT) |
+| Pruebas | 59 pruebas unitarias y de capa (**JUnit 5, Mockito, MockMvc**) + 48 pruebas **E2E** (**RestAssured + Testcontainers**) |
+| CI/CD | GitHub Actions + imagen Docker en GitHub Container Registry |
 
 ## Documentación
 
@@ -51,7 +52,7 @@ src/main/java/com/juanvasco/workattendance
 │   └── common     CodedEnum, CodedEnumConverter (compartidos)
 ├── dto
 │   ├── request    CreateUserRequest, UpdateUserRequest, LoginRequest, CheckRequest (con Bean Validation)
-│   └── response   Respuestas en el mismo formato JSON que la versión original
+│   └── response   Respuestas (records) en JSON snake_case
 ├── mapper         UserMapper (entidad → DTO)
 ├── exception      Excepciones de negocio y GlobalExceptionHandler (@RestControllerAdvice)
 ├── config         Reloj, horario laboral, CORS y header TIMESTAMP
@@ -73,9 +74,9 @@ docker compose up -d
 ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
 ```
 
-Al arrancar, Flyway crea las tablas y carga los usuarios de demostración, los mismos del README original: `juan@gmail.com / EMP345` (admin), `s1@gmail.com / S001` (supervisor) y `u1@gmail.com / U001` (usuario), entre otros.
+Al arrancar, Flyway crea las tablas y carga los usuarios de demostración: `juan@gmail.com / EMP345` (admin), `s1@gmail.com / S001` (supervisor) y `u1@gmail.com / U001` (usuario), entre otros.
 
-Para usarla con el frontend original, ejecuta `npm run dev` en la carpeta `Frontend` de la prueba técnica. El frontend ya apunta a `http://127.0.0.1:8000/api`.
+El frontend apunta a `http://127.0.0.1:8000/api`.
 
 Variables de entorno opcionales: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` y `PORT`.
 
@@ -126,11 +127,11 @@ $env:E2E_JDBC_URL="jdbc:postgresql://localhost:5432/work_attendance_e2e"; .\mvnw
 
 ### CI/CD
 
-Cada push y pull request corre en **GitHub Actions** ([`ci-cd.yml`](.github/workflows/ci-cd.yml)): pruebas unitarias → pruebas E2E contra PostgreSQL → construcción de la imagen Docker. En `main` y en tags `v*` la imagen se publica en GitHub Container Registry. Detalles en [docs/ci-cd.md](docs/ci-cd.md).
+El pipeline de **GitHub Actions** está en la raíz del repositorio ([`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml)) y prueba los dos proyectos en orden: primero `work-attendance`, después `clean-cash` (unitarias → E2E contra PostgreSQL en cada uno), y al final construye las imágenes Docker. En `main` y en tags `v*` las publica en GitHub Container Registry. Detalles en [docs/ci-cd.md](docs/ci-cd.md).
 
 ## Seguridad con Keycloak (opcional)
 
-Por defecto la API está abierta, igual que en la prueba técnica. Con el perfil `keycloak` se convierte en un *resource server* OAuth2 que valida los JWT emitidos por Keycloak:
+Por defecto la API está abierta (desarrollo local y demos). Con el perfil `keycloak` se convierte en un *resource server* OAuth2 que valida los JWT emitidos por Keycloak:
 
 | Endpoint | Rol requerido |
 |---|---|
@@ -165,13 +166,13 @@ Los roles del realm (`realm_access.roles`) se convierten en *authorities* de Spr
 | GET | `/api/users/by-role/{role}` | 1=USER, 2=SUPERVISOR, 3=ADMIN |
 | GET | `/api/users/by-supervisor/{id}?date=YYYY-MM-DD` | Asistencia del equipo |
 
-El header opcional `TIMESTAMP` (ISO-8601) fija la hora de la petición, igual que en la versión original. La colección de Postman está en `postman/`.
+El header opcional `TIMESTAMP` (ISO-8601) fija la hora de la petición, útil para probar cualquier horario. La colección de Postman está en `postman/`.
 
-## Decisiones de la migración
+## Decisiones de diseño
 
-- **De índices manuales a restricciones de la base de datos.** En MongoDB la unicidad de correo y número de empleado dependía de documentos índice (`EMAIL#`, `EMPLOYEE_NUMBER#`, `SUPERVISOR#`) que el código tenía que mantener sincronizados. En PostgreSQL esto lo garantizan `UNIQUE`, `FOREIGN KEY` y un índice por `supervisor_id`. Si dos peticiones compiten, la base de datos lo detecta y la API responde 409.
-- **Sin N+1 en la vista del supervisor.** La versión original consultaba la asistencia empleado por empleado. Ahora se obtienen todas las jornadas del equipo en una sola consulta (`findByUserIdInAndAttendanceDate`).
-- **Zona horaria.** Con `java.time.ZoneId` se evita un detalle de `pytz`: pasar `tzinfo=pytz.timezone(...)` a `datetime.combine` usa el desfase histórico LMT (−06:37) en lugar de −06:00. Además, la fecha de la jornada se calcula siempre en hora local, también en la consulta por id.
+- **Integridad en la base de datos.** La unicidad de correo, número de empleado y jornada por día la garantizan `UNIQUE`, `FOREIGN KEY` y un índice por `supervisor_id`. Si dos peticiones compiten, la base de datos lo detecta y la API responde 409.
+- **Sin N+1 en la vista del supervisor.** Las jornadas de todo el equipo se obtienen en una sola consulta (`findByUserIdInAndAttendanceDate`), no una por empleado.
+- **Zona horaria.** Todo se guarda en UTC y la fecha de la jornada se calcula siempre en hora de CDMX con `java.time.ZoneId`, también en la consulta por id.
 - **Validación del supervisor.** Al asignar un supervisor se verifica que exista y que no tenga rol `USER`.
-- **DTOs separados de las entidades.** La API nunca expone las entidades JPA: los requests llevan la validación y los responses conservan el JSON de la versión original.
+- **DTOs separados de las entidades.** La API nunca expone las entidades JPA: los requests llevan la validación y los responses son records inmutables.
 - **Reloj inyectable (`Clock`).** Permite probar las reglas de horario de forma determinista.

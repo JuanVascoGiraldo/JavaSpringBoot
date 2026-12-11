@@ -2,11 +2,11 @@
 
 Registro breve de las decisiones importantes (formato ADR: contexto, decisión, consecuencias).
 
-## 1. Migrar de MongoDB a PostgreSQL
+## 1. PostgreSQL con restricciones de integridad
 
-- **Contexto.** El original mantenía a mano documentos "índice" para evitar correos, números de empleado y jornadas duplicadas. Esa lógica era propensa a condiciones de carrera.
+- **Contexto.** Correos, números de empleado y jornadas no se pueden duplicar, y las peticiones pueden llegar al mismo tiempo. Validarlo solo en el código deja condiciones de carrera.
 - **Decisión.** PostgreSQL con restricciones `UNIQUE`, llaves foráneas y `CHECK`.
-- **Consecuencias.** La integridad la garantiza la base de datos incluso con peticiones simultáneas. A cambio, el esquema es rígido y cada cambio necesita una migración.
+- **Consecuencias.** La integridad la garantiza la base de datos incluso con peticiones simultáneas. A cambio, el esquema es rígido y cada cambio necesita una migración de Flyway.
 
 ## 2. Flyway y `ddl-auto: validate`
 
@@ -16,14 +16,14 @@ Registro breve de las decisiones importantes (formato ADR: contexto, decisión, 
 
 ## 3. Arquitectura por capas (en lugar de hexagonal)
 
-- **Contexto.** La primera versión de la migración era hexagonal (puertos y adaptadores).
+- **Contexto.** Una arquitectura hexagonal (puertos y adaptadores) aísla más el dominio, pero agrega interfaces y clases de mapeo en cada frontera.
 - **Decisión.** Capas `controller → service → repository`, que es lo más común en proyectos Spring Boot.
 - **Consecuencias.** Menos interfaces y menos clases de mapeo, más fácil de leer para alguien nuevo. Las reglas siguen aisladas en entidades y en `AttendancePolicy`, así que se prueban sin infraestructura.
 
-## 4. Mismo contrato HTTP que la versión original
+## 4. Contrato HTTP estable
 
-- **Decisión.** Mismas rutas, JSON en snake_case, enums como números, mismo formato de errores y el header `TIMESTAMP`.
-- **Consecuencias.** El frontend de React funciona sin cambios. Algunas convenciones no son las más idiomáticas de REST (por ejemplo, `success: false` con 200 en un marcaje duplicado), pero cambiarlas habría roto al cliente.
+- **Decisión.** JSON en snake_case, enums como números, un solo formato de errores y el header `TIMESTAMP` para fijar la hora del evento.
+- **Consecuencias.** El frontend de React no depende de detalles de Java. Algunas convenciones no son las más idiomáticas de REST (por ejemplo, `success: false` con 200 en un marcaje duplicado), pero son las que el cliente espera.
 
 ## 5. Reglas de horario en un objeto propio (`AttendancePolicy`)
 
@@ -44,7 +44,7 @@ Registro breve de las decisiones importantes (formato ADR: contexto, decisión, 
 ## 8. Seguridad opcional con Keycloak
 
 - **Decisión.** Modo abierto por defecto (compatibilidad) y perfil `keycloak` que convierte la API en resource server OAuth2.
-- **Consecuencias.** Se demuestra autorización por roles sin romper el flujo de la prueba técnica. Ver [seguridad](seguridad.md).
+- **Consecuencias.** Se demuestra autorización por roles sin complicar el desarrollo local. Ver [seguridad](seguridad.md).
 
 ## 9. DTOs como records y mapper explícito
 
@@ -53,7 +53,7 @@ Registro breve de las decisiones importantes (formato ADR: contexto, decisión, 
 
 ## 10. Ids con `UUID.randomUUID()`
 
-- **Decisión.** UUID v4 generados por la aplicación, como en el original.
+- **Decisión.** UUID v4 generados por la aplicación.
 - **Consecuencias.** Las entidades tienen id antes de guardarse. Con el volumen de esta API el costo de un UUID aleatorio en el índice es despreciable; en `clean-cash`, con tablas que crecen más, se usa UUID v7 (ordenado por tiempo).
 
 ## 11. Controllers delgados con documentación en interfaces

@@ -87,7 +87,7 @@ class UserControllerTest {
     }
 
     @Test
-    void businessErrorsKeepTheOriginalFormat() throws Exception {
+    void businessErrorsUseTheErrorFormat() throws Exception {
         when(userService.create(any())).thenThrow(new EmailAlreadyExistsException("ana@mail.com"));
 
         mvc.perform(post("/api/users").contentType(MediaType.APPLICATION_JSON).content(VALID_USER))

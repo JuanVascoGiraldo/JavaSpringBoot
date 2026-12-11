@@ -1,7 +1,5 @@
--- Relational schema that replaces the single DynamoDB table of the Python version.
--- There, every item of a user lived under PK = USER#<id> with SK prefixes (EMAIL#, SESSION#,
--- TRANSACTION#, GOAL#, PAYMENT#...) plus index items for email, username and recovery lookups.
--- Here each item type is a table, and those lookups are UNIQUE constraints and indexes.
+-- Relational schema of CleanCash: users and their account data, transactions, goals and payments.
+-- Lookups by email, username and recovery token are UNIQUE constraints and indexes.
 
 CREATE TABLE users (
     id          UUID                     PRIMARY KEY,

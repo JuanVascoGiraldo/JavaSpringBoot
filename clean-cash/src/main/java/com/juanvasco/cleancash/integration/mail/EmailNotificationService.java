@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Builds the CleanCash emails (same templates, subjects and texts as the Python version). */
+/** Builds the CleanCash emails from the HTML templates. */
 @Service
 public class EmailNotificationService {
 

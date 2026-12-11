@@ -98,7 +98,7 @@ public class UserService {
         return new UserIdResponse(true, user.getId());
     }
 
-    /** Simple login from the technical test: email + employee number. */
+    /** Simple login: email + employee number (the Keycloak mode adds real authentication). */
     @Transactional(readOnly = true)
     public UserIdResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(User.normalizeEmail(request.email()))

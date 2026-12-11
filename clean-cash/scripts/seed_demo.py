@@ -8,7 +8,7 @@ aportaciones.
 La contraseña se pide en la terminal (no se guarda ni se muestra).
 
 Uso:
-    uv run python scripts/seed_demo.py --api https://<tu-backend>.vercel.app/api --email tu@correo.com
+    python scripts/seed_demo.py --api http://127.0.0.1:8000/api --email tu@correo.com
 
 Nota: si lo ejecutas dos veces, los datos se duplican.
 """
@@ -20,7 +20,7 @@ from datetime import date
 
 import requests
 
-# Catálogos (ver app/domain/aggregate/user)
+# Catálogos (mismos códigos que los enums de la API)
 DIARIO, SEMANAL, MENSUAL, QUINCENAL = 0, 1, 2, 3
 GAS = dict(COMIDA=0, TRANSPORTE=1, SERVICIOS=2, INTERNET=3, ENTRETENIMIENTO=4, EDUCACION=5,
          SALUD=6, ROPA=7, DEUDAS=8, MASCOTAS=9, IMPUESTOS=10, OTROS=11)

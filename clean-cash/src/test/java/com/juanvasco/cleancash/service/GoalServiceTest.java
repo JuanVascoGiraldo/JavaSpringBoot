@@ -72,7 +72,7 @@ class GoalServiceTest {
     }
 
     @Test
-    @DisplayName("Deleting a payment on a completed goal raises the error (the Python version returned it)")
+    @DisplayName("Deleting a payment on a completed goal is rejected")
     void deletePayment() {
         Goal goal = stored(TODAY.minusDays(1));
         var payment = goal.addPayment(new BigDecimal("1000"), TODAY, FixedTime.june15().now());

@@ -151,7 +151,7 @@ Cada servicio externo está detrás de un punto de extensión, lo que permite ca
 | reCAPTCHA | `RecaptchaVerifier` | Desactivado por defecto (`app.recaptcha.enabled`) |
 | Hora | `TimeProvider` (`Clock` + zona) | Reloj del sistema; en pruebas, `FixedTime` |
 
-Los correos se arman con plantillas HTML en `resources/mail` (las mismas del original) y `TemplateRenderer` reemplaza los `{{marcadores}}`. Los textos que vienen del usuario se escapan con `HtmlUtils.htmlEscape`.
+Los correos se arman con plantillas HTML en `resources/mail` y `TemplateRenderer` reemplaza los `{{marcadores}}`. Los textos que vienen del usuario se escapan con `HtmlUtils.htmlEscape`.
 
 ## Transacciones
 
@@ -161,7 +161,7 @@ Los correos se arman con plantillas HTML en `resources/mail` (las mismas del ori
 
 ## Rutas con y sin barra final
 
-La versión FastAPI declaraba rutas como `/bills/` y `/login`, y el frontend usa ambas formas. `WebConfig` registra el `UrlHandlerFilter` de Spring con la máxima prioridad: quita la barra final **antes** de la seguridad y del ruteo, así que `/bills` y `/bills/` llegan al mismo método y las reglas de seguridad solo se escriben una vez.
+El frontend llama a las rutas con y sin barra final (`/bills/` y `/login`). `WebConfig` registra el `UrlHandlerFilter` de Spring con la máxima prioridad: quita la barra final **antes** de la seguridad y del ruteo, así que `/bills` y `/bills/` llegan al mismo método y las reglas de seguridad solo se escriben una vez.
 
 ## Manejo de errores
 
@@ -169,12 +169,12 @@ La versión FastAPI declaraba rutas como `/bills/` y `/login`, y el frontend usa
 |---|---|---|
 | Regla de negocio (`ApiException`) | La de la excepción | `{"error_code": 4, "message": "Email x already exists in the db"}` |
 | Sin sesión o sesión inválida | 401 | `{"error_code": 401, "message": "Invalid session"}` |
-| Body inválido (`@Valid`) | 422 | `{"detail": [{"loc": ["body", "title"], "msg": "...", "type": "Size"}]}` (formato de FastAPI) |
+| Body inválido (`@Valid`) | 422 | `{"detail": [{"loc": ["body", "title"], "msg": "...", "type": "Size"}]}`  |
 | JSON mal formado, UUID inválido en la ruta | 422 | `{"detail": [...]}` |
 | Choque de concurrencia (llave única o `@Version`) | 409 | `{"error_code": 409, ...}` |
 | Error inesperado | 500 | `{"status": "An error has occurred"}`; el detalle va al log |
 
-Los `error_code` y mensajes son los mismos del original (incluso los que tienen errores tipográficos), porque el frontend los usa.
+Los `error_code` y mensajes forman parte del contrato con el frontend, que los usa para mostrar cada error.
 
 ## Configuración
 

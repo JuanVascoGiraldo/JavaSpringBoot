@@ -12,7 +12,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Two modes, controlled by app.security.enabled:
- *  - false (default): open API, same as the original technical test.
+ *  - false (default): open API, for local development and demos.
  *  - true ("keycloak" profile): OAuth2 resource server; validates JWTs issued by Keycloak
  *    and authorizes by realm roles (ADMIN, SUPERVISOR, USER).
  */

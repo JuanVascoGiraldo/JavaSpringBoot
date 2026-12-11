@@ -20,7 +20,7 @@ spring:
   flyway:
     enabled: true
   jackson:
-    # snake_case JSON, same as Pydantic in the FastAPI version
+    # snake_case JSON
     property-naming-strategy: SNAKE_CASE
     serialization:
       write-dates-as-timestamps: false

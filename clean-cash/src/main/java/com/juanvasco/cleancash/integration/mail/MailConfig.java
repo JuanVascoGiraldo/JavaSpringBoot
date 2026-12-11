@@ -49,7 +49,7 @@ public class MailConfig {
         };
     }
 
-    /** Local development and tests: the email is only logged, like the test mode of the Python version. */
+    /** Local development and tests: the email is only logged. */
     @Bean
     @ConditionalOnProperty(name = "app.mail.enabled", havingValue = "false", matchIfMissing = true)
     MailGateway loggingMailGateway() {

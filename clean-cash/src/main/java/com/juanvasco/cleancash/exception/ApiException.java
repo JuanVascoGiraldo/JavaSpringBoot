@@ -3,8 +3,7 @@ package com.juanvasco.cleancash.exception;
 import org.springframework.http.HttpStatus;
 
 /**
- * Business error. Keeps the same error_code, message and HTTP status as the FastAPI version,
- * so the frontend keeps working: the response body is {"error_code": ..., "message": ...}.
+ * Business error with its error_code, message and HTTP status. The response body is {"error_code": ..., "message": ...}.
  */
 public abstract class ApiException extends RuntimeException {
 

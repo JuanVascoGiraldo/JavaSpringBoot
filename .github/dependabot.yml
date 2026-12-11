@@ -1,8 +1,8 @@
-# Weekly pull requests to update dependencies; the CI pipeline tests each one.
+# Weekly pull requests to update dependencies; the CI/CD pipeline tests each one.
 version: 2
 updates:
   - package-ecosystem: maven
-    directory: /
+    directories: ["/work-attendance", "/clean-cash"]
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -12,12 +12,12 @@ updates:
       test:
         patterns: ["org.testcontainers*", "io.rest-assured*", "org.mockito*", "org.assertj*"]
 
-  - package-ecosystem: github-actions
-    directory: /
+  - package-ecosystem: docker
+    directories: ["/work-attendance", "/clean-cash"]
     schedule:
       interval: weekly
 
-  - package-ecosystem: docker
+  - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly

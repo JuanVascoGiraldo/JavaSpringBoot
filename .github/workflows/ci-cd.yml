@@ -1,0 +1,92 @@
+# CI/CD of the Java portfolio (both projects in this repository).
+#
+#   1. work-attendance: unit tests -> E2E tests
+#   2. clean-cash:      unit tests -> E2E tests   (starts only if work-attendance passed)
+#   3. Docker images of both projects:
+#        pull request  -> built only, to check the Dockerfiles
+#        push to main  -> published to ghcr.io as latest + sha
+#        tag v1.2.3    -> published as 1.2.3 and 1.2
+#
+# The test steps live in project-tests.yml and are reused for each project.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to the same branch or PR cancels the run that is still going
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  work-attendance:
+    name: work-attendance
+    uses: ./.github/workflows/project-tests.yml
+    with:
+      project: work-attendance
+    permissions:
+      contents: read
+      checks: write
+
+  clean-cash:
+    name: clean-cash
+    needs: work-attendance
+    uses: ./.github/workflows/project-tests.yml
+    with:
+      project: clean-cash
+    permissions:
+      contents: read
+      checks: write
+
+  docker:
+    name: Docker image · ${{ matrix.project }}
+    needs: [work-attendance, clean-cash]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write   # push to ghcr.io
+    strategy:
+      matrix:
+        project: [work-attendance, clean-cash]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}/${{ matrix.project }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      # On pull requests the image is only built, to prove the Dockerfile still works
+      - name: Build (and push outside pull requests)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.project }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.project }}
+          cache-to: type=gha,scope=${{ matrix.project }},mode=max

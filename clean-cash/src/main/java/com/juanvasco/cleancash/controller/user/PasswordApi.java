@@ -22,7 +22,7 @@ public interface PasswordApi {
     ValidUntilResponse requestReset(PasswordResetRequest request);
 
     @Operation(summary = "Set a new password with the recovery link (single use)")
-    @ApiResponse(responseCode = "200", description = "Password changed; the response field is \"succes\" like the original API")
+    @ApiResponse(responseCode = "200", description = "Password changed; the response field is \"succes\", the name the frontend reads")
     @ApiResponse(responseCode = "400", description = "Invalid or different passwords (codes 1-2), invalid or used link (code 2)")
     @ApiResponse(responseCode = "404", description = "Unknown recovery id")
     PasswordChangedResponse confirmReset(PasswordResetConfirmRequest request);

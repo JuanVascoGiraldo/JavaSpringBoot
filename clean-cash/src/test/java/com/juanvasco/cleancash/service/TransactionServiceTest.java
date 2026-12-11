@@ -72,7 +72,7 @@ class TransactionServiceTest {
     }
 
     @Test
-    @DisplayName("Registration rules use the original error codes")
+    @DisplayName("Registration rules answer with their error codes")
     void rules() {
         TransactionService service = service();
         assertThatThrownBy(() -> service.register(USER, TransactionType.BILL, request(null, false, null, "10", 0)))
