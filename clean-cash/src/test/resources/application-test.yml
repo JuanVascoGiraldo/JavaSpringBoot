@@ -1,0 +1,8 @@
+# Slice tests use H2 in PostgreSQL mode; Flyway runs the same migrations as in production.
+# NON_KEYWORDS=VALUE: "value" is a reserved word in H2 but a valid column name in PostgreSQL.
+spring:
+  datasource:
+    url: jdbc:h2:mem:clean_cash;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1;NON_KEYWORDS=VALUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver

@@ -1,0 +1,49 @@
+# Local infrastructure:
+#   docker compose up -d                 -> PostgreSQL + Keycloak
+#   docker compose --profile app up -d   -> also the packaged API
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: work_attendance
+      POSTGRES_USER: work_attendance
+      POSTGRES_PASSWORD: work_attendance
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U work_attendance -d work_attendance"]
+      interval: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/work-attendance-realm.json:/opt/keycloak/data/import/work-attendance-realm.json:ro
+
+  api:
+    profiles: ["app"]
+    build: .
+    environment:
+      DB_HOST: postgres
+      SPRING_PROFILES_ACTIVE: keycloak
+      # The token issuer must match the URL the client used to request the token
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/work-attendance
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/work-attendance/protocol/openid-connect/certs
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+
+volumes:
+  pgdata:

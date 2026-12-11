@@ -1,0 +1,68 @@
+server:
+  port: ${PORT:8000}
+
+spring:
+  application:
+    name: clean-cash-api
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:clean_cash}
+    username: ${DB_USER:clean_cash}
+    password: ${DB_PASSWORD:clean_cash}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only validates that it matches.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    # snake_case JSON, same as Pydantic in the FastAPI version
+    property-naming-strategy: SNAKE_CASE
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: always
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${GMAIL_USER:}
+    password: ${GMAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+
+app:
+  timezone: America/Mexico_City
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  security:
+    # HS256 needs at least 32 bytes; always override it outside local development
+    jwt-secret: ${JWT_SECRET:local-development-secret-change-me-32b}
+    session-hours: 1
+  mail:
+    # false: emails are only logged (local development and tests)
+    enabled: ${MAIL_ENABLED:false}
+    from: ${GMAIL_USER:no-reply@cleancash.local}
+  recaptcha:
+    enabled: ${RECAPTCHA_ENABLED:false}
+    url: https://www.google.com/recaptcha/api/siteverify
+    secret: ${RECAPTCHA_SECRET:}
+  anthropic:
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${ANTHROPIC_MODEL:claude-haiku-5-5}
+    base-url: ${ANTHROPIC_BASE_URL:https://api.anthropic.com}
+    timeout: 240s
+
+springdoc:
+  swagger-ui:
+    path: /docs
+  api-docs:
+    path: /openapi.json
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} | %-5level | %logger{36} | %msg%n"

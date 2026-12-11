@@ -1,0 +1,12 @@
+# Profile that secures the API with Keycloak:
+#   ./mvnw spring-boot:run -Dspring-boot.run.profiles=keycloak
+app:
+  security:
+    enabled: true
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/work-attendance}

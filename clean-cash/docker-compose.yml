@@ -1,0 +1,40 @@
+# Local infrastructure:
+#   docker compose up -d                 -> PostgreSQL (port 5433)
+#   docker compose --profile app up -d   -> also the packaged API (port 8000)
+# Secrets (JWT_SECRET, ANTHROPIC_API_KEY, GMAIL_*) are read from a local .env file, never committed.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: clean_cash
+      POSTGRES_USER: clean_cash
+      POSTGRES_PASSWORD: clean_cash
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clean_cash -d clean_cash"]
+      interval: 5s
+      retries: 10
+
+  api:
+    profiles: ["app"]
+    build: .
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-me-32b}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      GMAIL_USER: ${GMAIL_USER:-}
+      GMAIL_PASSWORD: ${GMAIL_PASSWORD:-}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

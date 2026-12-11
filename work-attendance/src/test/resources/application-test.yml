@@ -1,0 +1,7 @@
+# Tests use H2 in PostgreSQL mode; Flyway runs the same migrations as in production.
+spring:
+  datasource:
+    url: jdbc:h2:mem:work_attendance;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver

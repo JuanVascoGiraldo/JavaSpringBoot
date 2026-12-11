@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <title>{{title}} · CleanCash</title>
+</head>
+<body style="margin:0;padding:0;background:#F5F7F6;-webkit-text-size-adjust:100%;">
+  <!-- Texto de vista previa en la bandeja de entrada -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{period}} · Tu reporte en PDF viene adjunto.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F7F6;">
+    <tr>
+      <td align="center" style="padding:28px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+          style="max-width:600px;background:#FFFFFF;border-radius:14px;overflow:hidden;font-family:Helvetica,Arial,sans-serif;color:#1F2A26;">
+          <!-- Encabezado -->
+          <tr>
+            <td style="padding:22px 28px;border-bottom:1px solid #D6F0DF;">
+              <img src="https://res.cloudinary.com/dalochlfu/image/upload/v1747030062/logo_completo_qiqpsm.png"
+                alt="CleanCash" width="120" style="display:block;width:120px;height:auto;border:0;">
+            </td>
+          </tr>
+          <!-- Saludo -->
+          <tr>
+            <td style="padding:28px 28px 6px;">
+              <div style="font-size:15px;color:#64776F;">Hola, {{name}}</div>
+              <h1 style="margin:6px 0 4px;font-size:24px;line-height:30px;color:#13302A;">{{title}}</h1>
+              <div style="font-size:14px;font-weight:bold;color:#2F7A4F;">{{period}}</div>
+            </td>
+          </tr>
+          <!-- Indicadores -->
+          <tr>
+            <td style="padding:18px 23px 6px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{{kpis}}</tr></table>
+            </td>
+          </tr>
+          <!-- Mensaje -->
+          <tr>
+            <td style="padding:16px 28px 4px;font-size:15px;line-height:23px;color:#1F2A26;">
+              {{highlight}}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:8px 28px 4px;font-size:15px;line-height:23px;color:#1F2A26;">
+              Adjuntamos tu reporte en PDF con las gráficas por mes y por categoría y el detalle de cada movimiento.
+            </td>
+          </tr>
+          <!-- Botón -->
+          <tr>
+            <td style="padding:22px 28px 30px;">
+              <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+                <td style="background:#2F7A4F;border-radius:10px;">
+                  <a href="{{url}}" style="display:inline-block;padding:13px 24px;font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;">
+                    Ver mis reportes en CleanCash
+                  </a>
+                </td>
+              </tr></table>
+            </td>
+          </tr>
+          <!-- Pie -->
+          <tr>
+            <td style="padding:18px 28px 22px;background:#EEF9F2;font-size:12px;line-height:18px;color:#64776F;">
+              Recibiste este correo porque generaste un reporte en CleanCash. El PDF contiene tus datos financieros: no lo compartas si no es necesario.<br>
+              ¿Dudas? Escríbenos a <a href="mailto:clean.cash.contact@gmail.com" style="color:#2F7A4F;">clean.cash.contact@gmail.com</a>
+              · <a href="{{privacy}}" style="color:#2F7A4F;">Aviso de privacidad</a><br>
+              &copy; {{year}} CleanCash · Ingeniería de Software, ESCOM-IPN
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

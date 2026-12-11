@@ -1,0 +1,58 @@
+{
+  "realm": "work-attendance",
+  "enabled": true,
+  "registrationAllowed": false,
+  "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      { "name": "ADMIN", "description": "Manages employees" },
+      { "name": "SUPERVISOR", "description": "Views their team's attendance" },
+      { "name": "USER", "description": "Registers their own checks" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "work-attendance-frontend",
+      "name": "WorkAttendance Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:5173/*", "http://127.0.0.1:5173/*"],
+      "webOrigins": ["http://localhost:5173", "http://127.0.0.1:5173"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "email": "juan@gmail.com",
+      "firstName": "Juan Esteban",
+      "lastName": "Vasco Giraldo",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "admin-demo", "temporary": false }],
+      "realmRoles": ["ADMIN"]
+    },
+    {
+      "username": "s1",
+      "email": "s1@gmail.com",
+      "firstName": "Supervisor",
+      "lastName": "Uno",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "s1-demo", "temporary": false }],
+      "realmRoles": ["SUPERVISOR"]
+    },
+    {
+      "username": "u1",
+      "email": "u1@gmail.com",
+      "firstName": "User",
+      "lastName": "Uno",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "u1-demo", "temporary": false }],
+      "realmRoles": ["USER"]
+    }
+  ]
+}
